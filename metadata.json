@@ -1,0 +1,6 @@
+{
+  "name": "Shadow Dash: Gravity Rift",
+  "description": "A mobile-first 9:16 gravity-flipping endless corridor runner with fair telegraph hazards, snappy physics, and persistent high score.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
