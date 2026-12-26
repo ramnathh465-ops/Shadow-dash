@@ -1,0 +1,12 @@
+{
+  "appId": "com.shadowdash.gravityrift",
+  "appName": "Shadow Dash: Gravity Rift",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#05070c",
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
