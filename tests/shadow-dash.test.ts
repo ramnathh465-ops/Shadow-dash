@@ -25,14 +25,23 @@ test("index.html is single-file self-contained with zero ads, zero vibration, an
   assert.match(html, /crossOrigin\s*=\s*"anonymous"/, "Must support crossOrigin=anonymous for optional web audio");
 });
 
-test("all 9 local assets exist in public/assets and are referenced in index.html", () => {
+test("all 18 local assets (10 biomes + 8 sprites/UI) exist in public/assets and are referenced in index.html", () => {
   const assets = [
+    "bg_metro.png",
+    "bg_synth.png",
+    "bg_storm.png",
+    "bg_foundry.png",
+    "bg_cryo.png",
+    "bg_blood.png",
+    "bg_crystal.png",
+    "bg_void.png",
+    "bg_volcano.png",
+    "bg_swamp.png",
     "player.png",
     "spike.png",
     "laser.png",
     "coin.png",
     "shield.png",
-    "bg_far.png",
     "hud_icons.png",
     "menu_bg.png",
     "app_icon.png",
@@ -45,65 +54,87 @@ test("all 9 local assets exist in public/assets and are referenced in index.html
   }
 });
 
-test("all upgrades: 6 biomes, 3 upbeat music tracks, daily tasks, spin wheel, 8 runners, 3 upgrades, 4 powers, and v2 backup", () => {
+test("v3 upgrades: 10 image biomes, 3 hearts, difficulty, eye comfort, glow slider, 7 obstacles, daily reward, all-3 bonus, One More Try", () => {
   for (const token of [
-    // Save v2 + migration + JSON backup
+    // Save v3 + migration + JSON backup
+    "shadow_dash_save_v3",
     "shadow_dash_save_v2",
+    "shadow_dash_best_score_v1",
     "loadAndMigrateSave",
     "sanitizeSave",
     "exportSaveJson",
     "importSaveJson",
     "backupOverlay",
-    "shadow_dash_best_score_v1",
-    "saveData.upgrades",
-    // Audio engine with 3 selectable tracks
-    "AudioEngine",
-    "tracks",
-    "turbo",
-    "chords",
-    "musicFilter",
-    "updateFilterSweep",
-    "toggleMusicTrack",
-    "playCountdownTick",
-    "playBiomeShift",
-    "playSpinTick",
-    // 6 dynamic biomes
+    "SCHEMA V3",
+    // 10 Dynamic Image Biomes
     "BiomeSystem",
-    "MIDNIGHT SKYLINE",
+    "NEON METRO",
     "SYNTH HORIZON",
-    "RIFT STORM",
+    "STORM CITY",
     "EMBER FOUNDRY",
-    "AURORA GLACIER",
-    "GOLDEN CITADEL",
+    "CRYO OUTPOST",
+    "BLOOD MOON",
+    "CRYSTAL CAVERN",
+    "VOID VORTEX",
+    "VOLCANO CALDERA",
+    "TOXIC SWAMP",
+    "biomeLock",
+    "selectBiome",
     "biomeBanner",
-    // Daily Tasks & Spin Wheel
+    // 3 Hearts HP + Difficulty + Eye Comfort + Glow Slider
+    "maxHearts",
+    "hudHearts",
+    "takeHazardHit",
+    "emitHeartShards",
+    "DIFFICULTIES",
+    "menuDiffBar",
+    "eyeComfort",
+    "toggleEyeComfort",
+    "glowIntensity",
+    "sliderGlow",
+    "glowBlur",
+    // 7 Obstacle / Track Types
+    "makeSpike",
+    "makeLaser",
+    "makeDrone",
+    "makeSweeper",
+    "makePad",
+    "makePiston",
+    "makeEmp",
+    "drawDrone",
+    "drawSweeper",
+    "drawPad",
+    "drawPiston",
+    "drawEmp",
+    // Retention: 7-Day Daily Reward, Upgraded Tasks + All-3 Bonus, Spin Wheel, 8 Runners + 3 Upgrades
+    "DAILY_REWARDS",
+    "RewardSystem",
+    "rewardOverlay",
+    "all3BonusCoins",
+    "btnClaimAll3",
     "DailySystem",
     "SpinWheel",
     "tasksOverlay",
     "spinOverlay",
     "spinWheelCanvas",
-    // 8 Runners + 3 Power Upgrades
     "tabRunners",
     "tabUpgrades",
     "shopUpgradeList",
-    "frost",
-    "violet",
-    "inferno",
-    "gold",
-    // 4 Power-Ups
+    // Juice, Power-Ups, One More Try
+    "drawAfterimages",
+    "spawnCoinStreak",
+    "drawCoinStreaks",
+    "drawGhostBestLine",
+    "omtBest",
+    "omtTask",
+    "One More Try",
     "shieldActive",
     "magnetTimer",
     "slowTimer",
     "ghostTimer",
     "activatePower",
-    // Ghost personal best, coin arcs, 3-2-1 countdown
-    "drawGhostBestLine",
-    "getGhostScreenX",
-    "spawnCoinArc",
-    "spawnCoinWave",
     "countdownOverlay",
     "resumeGameWithCountdown",
-    // Core HUD & features
     "AssetLoader",
     "requestFullscreen",
     "orientation.lock",
@@ -113,7 +144,7 @@ test("all upgrades: 6 biomes, 3 upbeat music tracks, daily tasks, spin wheel, 8 
     "NEAR MISS",
     "window.gameDebug",
   ]) {
-    assert.ok(html.includes(token), `Missing required upgrade token: ${token}`);
+    assert.ok(html.includes(token), `Missing required v3 token: ${token}`);
   }
 });
 
@@ -132,7 +163,6 @@ test("16:9 landscape dimensions, slow beginner start, progressive ramp, and fair
   const maxSpeed = extractNum("maxSpeed");
 
   assert.equal(baseSpeed, 340, "Game should start slow and welcoming (340 px/s)");
-  assert.ok(baseSpeed < 400, "Starting speed should be beginner-friendly");
   assert.ok(maxSpeed >= 900, "Endgame max speed should ramp up high for excitement");
 
   const travel = playBottom - playTop - playerHeight;
@@ -163,9 +193,11 @@ test("16:9 landscape dimensions, slow beginner start, progressive ramp, and fair
   }
 });
 
-test("spike hitbox inset is forgiving (<= 0.75) and resume countdown is 1.5s", () => {
+test("3 hearts HP, spike hitbox inset (<= 0.75), 550m biome interval, and 1.5s resume countdown", () => {
+  assert.equal(extractNum("maxHearts"), 3, "Player must start with 3 hearts");
   const scale = extractNum("spikeHitboxScale");
   assert.ok(scale > 0.5 && scale <= 0.75);
-  const cd = extractNum("resumeCountdownSec");
-  assert.equal(cd, 1.5, "Resume countdown should be 1.5s");
+  assert.equal(extractNum("biomeIntervalMeters"), 550, "Biomes should rotate every ~550m");
+  assert.equal(extractNum("all3BonusCoins"), 75, "All-3 daily bonus should grant 75 coins");
+  assert.equal(extractNum("resumeCountdownSec"), 1.5, "Resume countdown should be 1.5s");
 });
